@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import '@fontsource/vazirmatn/400.css';
+@import '@fontsource/vazirmatn/500.css';
+@import '@fontsource/vazirmatn/600.css';
+@import '@fontsource/vazirmatn/700.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-cream: #fff8ef;
+    --color-cocoa: #573529;
+    --color-rose: #f2d5d6;
+    --color-honey: #b88945;
+    --color-ink: #30221e;
+}
+
+@layer base {
+    html { font-family: var(--font-sans); }
+    body { background: var(--color-cream); color: var(--color-ink); }
+    :focus-visible { outline: 3px solid var(--color-honey); outline-offset: 3px; }
+    [x-cloak] { display: none !important; }
+}

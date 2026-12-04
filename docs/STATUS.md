@@ -1,0 +1,108 @@
+# وضعیت اجرا — آکادمی نان و کیک طوبا
+
+آخرین به‌روزرسانی: ۱۴۰۵/۰۹/۱۳
+
+## Phase 2 — بنیاد تولید و MySQL
+
+### انجام‌شده
+
+- وابستگی‌های Composer نصب و `composer.lock` برای Laravel 13 تولید شد.
+- Composer روی PHP 8.3.0 resolve می‌کند تا lockfile به بسته‌های PHP 8.4-only وابسته نشود؛ Symfony 7.4 در lockfile است.
+- `.env.example` برای فارسی/MySQL تنظیم و `.env.testing` به `.gitignore` افزوده شد. credential تست فقط در فایل محلی ignoreشده است و نباید commit شود.
+- سرویس MySQL واقعی محلی: 8.0.31؛ InnoDB و `utf8mb4`. افزونه PDO MySQL فعال است.
+- schema مجزای `touba_phase2_test` و کاربر محدود به همان schema ساخته شد.
+- هفت migration: کاربران و نشست، cache، jobs، RBAC/OTP/consent، کاتالوگ، سفارش/دسترسی، پرداخت/audit/outbox.
+- فیلدهای مالی عدد صحیح unsigned با نام `_rial` و comment واحد ریال ایران (IRR) هستند.
+- تست‌های MySQL واقعی برای engine/collation، نوع و واحد پول، یکتایی تلفن، FK/یکتایی رابطه محصول-جلسه و یکتایی مبلغ رزرو مقصد افزوده شد.
+- اسکریپت `tools/verify_mysql_migrations.php` فقط در `APP_ENV=testing`، host محلی و دیتابیس دقیق `touba_phase2_test` مجاز به اجرای reset/rollback است.
+
+### راستی‌آزمایی اجراشده
+
+- `composer install --no-interaction --prefer-dist`: خروج 0؛ ۱۰۸ بسته از lockfile نصب و package discovery موفق شد.
+- `composer validate --no-check-publish`: موفق.
+- `composer check-platform-reqs --lock`: موفق روی PHP 8.4.8 CLI؛ PDO MySQL جداگانه با اتصال واقعی تأیید شد.
+- `composer audit --locked`: اجرا شد اما نتیجه نداد؛ API امنیتی Packagist پس از timeout پاسخ نداد. وضعیت آسیب‌پذیری‌ها نامعلوم است.
+- `php artisan test`: موفق؛ ۸ آزمون و ۱۰۸ assertion، شامل آزمون‌های یکپارچگی روی MySQL 8.0.31.
+- `php tools/verify_mysql_migrations.php`: موفق؛ migrate:fresh، rollback هر ۷ migration، migrate مجدد و اجرای بی‌تغییر بعدی؛ ۳۲ جدول بررسی‌شده InnoDB/utf8mb4 بودند.
+- `php -l` روی migrationها و ابزار verification: موفق.
+- lock اولیه Symfony 8.2 را انتخاب می‌کرد و با PHP 8.3 ناسازگار بود. خطا کشف و lockfile به Symfony 7.4 بازحل شد؛ `symfony/console` قفل‌شده حداقل PHP 8.2 می‌خواهد.
+- داده‌های تأیید نشده فقط در دیتابیس تست مجزا ایجاد/پاک‌سازی شدند؛ هیچ دیتابیس production یا سرویس زنده‌ای لمس نشد.
+
+### محدودیت‌ها و یافته‌های امنیتی
+
+- Packagist metadata و endpoint audit ناپایدارند؛ نصب lockfile موفق شد اما `composer audit` را باید با شبکه سالم تکرار کرد.
+- workspace از قبل Git نبود؛ برای درخواست صریح کاربر Git محلی initialize شد و commit `63286e7` فقط شامل `.gitignore`, `composer.json`, `composer.lock` است. هیچ فایل `.env` در commit نیست. بقیه تغییرات فاز در workspace باقی مانده‌اند.
+- هاست DirectAdmin هنوز در دسترس بررسی نیست؛ PHP وب/CLI، MySQL آن، extensions، جداسازی document root، Cron، HTTPS خروجی، منابع و backup/restore نامعلوم‌اند.
+- حساب تست کم‌اختیار و محدود به schema تست است؛ هیچ رمز در خروجی ثبت نشده و `.env.testing` ignore می‌شود.
+- حساب بانکی فعال یا اطلاعات بانکی/SMS/SpotPlayer/دامنه وارد نشده است.
+- رزرو مبلغ مقصد یکتا می‌ماند تا پس از پنجره قرنطینه از جدول reservation آزاد شود؛ منطق چرخه عمر و قفل همزمانی در فاز پرداخت پیاده‌سازی خواهد شد.
+- برنامه هنوز محصول کامل یا آماده انتشار نیست. هیچ ادعای تأیید audit امنیتی یا سازگاری هاست نشده است.
+
+## فایل‌های فاز
+
+- `composer.json`, `composer.lock`, `.gitignore`, `.env.example`, `phpunit.xml`, `config/database.php`
+- `database/migrations/*`
+- `tests/Feature/MySqlFoundationSchemaTest.php`
+- `tools/verify_mysql_migrations.php`
+- `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DEPLOYMENT.md`, `docs/ARCHITECTURE-CHECKLIST.md`
+
+## گام بعد
+
+Phase 3: هویت و RBAC اجرایی — نرمال‌سازی شماره ایرانی، OTP امن با digest keyed/expiry/مصرف اتمی/rate limit، سیاست‌های دسترسی سمت سرور و آزمون‌های privilege boundary روی MySQL. قبل از فاز انتشار، `composer audit --locked` و ماتریس واقعی هاست باید تکمیل شوند.
+
+## Phase 2.5 — زیرساخت استقرار هاست اشتراکی (بخش محلی)
+
+### انجام‌شده در این برش
+- الزامات دائمی DirectAdmin، خارج بودن سورس و اسرار از document root، نصب بدون Composer/Node روی هاست، Cron محدود، حفظ backup و حدود rollback به `skill/AGENTS.md` افزوده شد.
+- راهنمای نیازمندی هاست، فرایند انتشار، نصب DirectAdmin فارسی، update/restore فارسی و checklist امنیت ایجاد شد.
+- `tools/build-release.ps1` برای staging جداگانه، نصب Composer production در محیط build، حذف `.env*`/داده storage/cache/Git/test، افزودن template و دایرکتوری‌های runtime، manifest نسخه و SHA-256 نوشته شد. اگر assetهای frontend حاضر نباشند build را رد می‌کند؛ فایل‌ها را overwrite نمی‌کند.
+
+### راستی‌آزمایی واقعی
+- `php artisan test`: موفق، 8 تست و 108 assertion روی MySQL محلی واقعی (PHP CLI 8.4.8، PDO MySQL فعال).
+- `composer validate --no-check-publish`: موفق.
+- `composer check-platform-reqs --lock`: موفق روی PHP 8.4.8؛ PHP 8.3 واقعی در دسترس نبود.
+- parse اسکریپت PowerShell: موفق.
+- اجرای gate بسته‌سازی: با وضعیت مورد انتظار رد شد، چون `public/build/manifest.json` و دارایی‌های کامپایل‌شده وجود ندارند؛ ZIP ساخته نشد.
+- `composer audit --locked`: ناموفق با exit 1؛ Packagist و API امنیتی timeout شدند. وضعیت آسیب‌پذیری‌ها نامعلوم است، نه پاک.
+
+### محدودیت‌ها و موانع
+- نصب‌گر وب امن، Mode B خارج از public_html با مسیر bootstrap سازگار، queue/cron اجرایی، صفحه سلامت، بسته release و آزمون نصب ZIP پیاده/تأیید نشده‌اند.
+- هیچ DirectAdmin واقعی، PHP 8.3 واقعی، staging وب یا مسیر Cron برای آزمایش ارائه نشده است؛ سازگاری هاست تأییدشده نیست.
+- `docs/PRD-fa.md` در ریشه موجود نیست؛ PRD موجود در `skill/PRD-fa.md` قرار دارد. هیچ رفتار محصولی خارج از زیرساخت فاز افزوده نشد.
+- Git remote تنظیم نیست؛ این برش commit یا push نشده و هیچ عملیات راه‌دور/زنده انجام نشده است.
+
+### گام بعد
+رفع دسترسی شبکه برای `composer audit`, آماده‌سازی build محلی معتبر با assetها و آزمون ZIP نصب‌شده؛ سپس طراحی و پیاده‌سازی نصب‌گر مقاوم در برابر تصاحب اولیه، روی دیتابیس disposable و محیط staging. فاز 3 شروع نشده است.
+
+## Phase 2.5 — پیاده‌سازی ادامه‌یافته (2026-12-04)
+
+### پیاده‌سازی تکمیل‌شده در این برش
+- Frontend واقعی Blade/Vite/Tailwind 4/Alpine اضافه شد: صفحهٔ خانهٔ فارسی RTL، layout مشترک، header/footer و button component، ناوبری موبایل و design tokenهای طوبا. Fontsource Vazirmatn به شکل dependency محلی اضافه شد؛ هیچ CDN فونتی در صفحه نیست.
+- `npm install` و `npm run build` واقعاً اجرا شدند. `public/build/manifest.json` و CSS/JS/hashدار و فایل‌های فونت ساخته شدند؛ manifest دستی نیست.
+- Mode B با `tools/prepare-mode-b.ps1` برای public_html خالی پیاده شد: فقط front controller delegate و public assets کپی می‌شود؛ برنامه/vendor/storage بیرون public_html می‌مانند. `tools/verify-deployment-layouts.ps1` هر دو layout را با PHP built-in server شبیه‌سازی کرد؛ صفحه و CSS در هر دو HTTP 200 و probeهای `.env`, `vendor` و `storage` رد شدند.
+- Queue از database backend استفاده می‌کند. Scheduler در هر دقیقه worker محدود (حداکثر 100 job/45 ثانیه، 3 تلاش، timeout سی‌ثانیه) و heartbeat یک‌هفته‌ای را با overlap lock اجرا می‌کند. `php artisan schedule:list` با APP_ENV=testing و MySQL آن‌ها را نشان داد.
+- `tools/build-release.ps1` از checkout با composer.lock، 78 dependency production را install کرد، optimized autoloader/package discovery را ساخت، platform requirements را روی PHP 8.4.8 بررسی کرد، و ZIP versioned با manifest/checksum تولید کرد.
+- `tools/verify-release.ps1` checksum و فهرست را سنجید و ZIP را در temp استخراج کرد. با PATH محدود به PHP و Windows System32 (بدون Composer/Node) smoke HTTP موفق بود. فایل‌های خصوصی HTTP قابل‌دسترسی نبودند.
+- `.gitignore` اکنون `.env.*` را به‌جز `.env.example` و `.laravel-staging` را پوشش می‌دهد. Pattern scan روی فایل‌های source قابل commit موردی پیدا نکرد.
+
+### نتایج آزمون
+- `npm run build`: موفق؛ Vite 7.3.8، manifest موجود، Vazirmatn self-hosted.
+- `php artisan test`: موفق؛ 9 تست، 114 assertion، شامل MySQL واقعی با PDO MySQL.
+- `tools/verify-deployment-layouts.ps1`: Mode A و Mode B هر دو موفق؛ homepage/assets 200 و private probes رد شدند.
+- `tools/verify-release.ps1 -Archive releases/touba-0.2.0-phase25-rc2.zip`: موفق؛ ZIP extracted boot smoke بدون Composer/Node. این آزمون نصب اولیه نیست.
+- `composer validate --no-check-publish`: موفق؛ `composer check-platform-reqs --no-dev` در staging موفق روی PHP 8.4.8. PHP 8.3 واقعی موجود نیست.
+- PowerShell parse و `git diff --check`: موفق.
+- `composer audit --locked`: exit 1 به‌دلیل timeout در Packagist metadata و security advisories؛ نتیجهٔ آسیب‌پذیری نامعلوم.
+
+### بستهٔ محلی
+- Path: `releases/touba-0.2.0-phase25-rc2.zip`
+- Size: 8,885,880 bytes
+- SHA-256: `84dcc2fb6ae08be51474f51ecf630752f7debdd632bacf5d3a810143795d0203`
+- وضعیت: release candidate آزمایشی؛ برای نصب production تأیید نشده است.
+
+### کارهای باز/مسدود
+- نصب‌گر secure wizard و تست unauthorized/interrupted/repeated install هنوز وجود ندارند. مدل user فعلی با schema users هم‌خوان نیست و احراز هویت/نقش مدیریتی اجرایی وجود ندارد؛ administrator creation و health dashboard امن بدون شروع Phase 3 قابل پیاده‌سازی نیستند.
+- Private file authorization/delivery و dashboard failed-jobs نیازمند auth/policies است. Queue/heartbeat تنظیم شده اما job-domain semantics و cron واقعی هاست آزموده نشده‌اند.
+- DirectAdmin واقعی، PHP 8.3، HTTPS، web/CLI configuration و cron host ارائه نشده؛ دو layout فقط local simulation شده‌اند.
+- Remote GitHub بدون refs قابل دریافت مشاهده شد و `origin` محلی تنظیم شد. Push نیازمند مجوز صریح است و انجام نشد.
+- Phase 3 آغاز نشده است.
