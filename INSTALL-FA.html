@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>راهنمای نصب آکادمی نان و کیک طوبا</title>
+  <style>
+    :root{font-family:Tahoma,"Segoe UI",sans-serif;color:#30221e;background:#fff8ef;line-height:1.9}*{box-sizing:border-box}body{margin:0}.wrap{max-width:900px;margin:auto;padding:20px}.card{background:white;border:1px solid #eadbd0;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 6px 22px #5735290a}h1,h2{color:#573529;line-height:1.5}h1{font-size:1.65rem}h2{font-size:1.2rem}code{direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere;background:#f6eee7;padding:2px 6px;border-radius:5px}.notice{border-right:4px solid #b88945;padding:10px 14px;background:#fffaf0}li{margin:6px 0}a{color:#573529} @media(min-width:700px){.wrap{padding:36px 24px}.card{padding:26px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="card">
+    <h1>نصب آکادمی نان و کیک طوبا روی DirectAdmin</h1>
+    <p>این راهنما مستقل است و بدون اینترنت باز می‌شود. نصب روی staging را پیش از استفادهٔ عملی انجام دهید. تا وقتی نسخهٔ PHP، افزونه‌ها، پایگاه داده و مسیرهای واقعی هاست تأیید نشده‌اند، این بسته برای بهره‌برداری production تأییدشده نیست.</p>
+  </header>
+  <section class="card">
+    <h2>پیش‌نیازهایی که از میزبان بگیرید</h2>
+    <ul>
+      <li>PHP وب ۸.۳ یا ۸.۴ و افزونه‌های PDO MySQL، OpenSSL، Mbstring، Tokenizer، XML، Ctype، JSON، Fileinfo و cURL.</li>
+      <li>MySQL 8 با InnoDB و utf8mb4، به‌همراه نام database، نام user و رمز اختصاصی همان database.</li>
+      <li>گواهی HTTPS فعال و امکان نگهداری برنامه بیرون از پوشهٔ عمومی.</li>
+      <li>فضای کافی برای نسخهٔ فعلی، نسخهٔ جدید و backup. این نصب‌گر از phpinfo عمومی استفاده نمی‌کند.</li>
+    </ul>
+    <p class="notice">هرگز فایل <code>.env</code>، رمز پایگاه داده، توکن نصب یا فایل‌های خصوصی را در <code>public_html</code> قرار ندهید.</p>
+  </section>
+  <section class="card">
+    <h2>۱. بررسی و استخراج فایل</h2>
+    <ol>
+      <li>در DirectAdmin، ZIP نسخه‌دار را در پوشهٔ خانهٔ حساب بارگذاری و SHA-256 آن را با مقدار تحویل‌شده مقایسه کنید.</li>
+      <li>ZIP را در پوشهٔ خانه (یک سطح بالاتر از <code>public_html</code>) استخراج کنید. دو پوشهٔ <code>touba_app</code> و <code>public_html</code> ساخته می‌شوند.</li>
+      <li>بررسی کنید <code>touba_app</code> بیرون از <code>public_html</code> باشد و شامل <code>vendor</code>، <code>public</code> و <code>storage</code> شود.</li>
+    </ol>
+    <p>این چیدمان آمادهٔ Mode B است. برای Mode A، Document Root دامنه را به <code>touba_app/public</code> تنظیم کنید و از محتوای پوشهٔ بسته‌بندی‌شدهٔ <code>public_html</code> استفاده نکنید.</p>
+  </section>
+  <section class="card">
+    <h2>۲. ساخت پایگاه داده</h2>
+    <ol>
+      <li>در بخش MySQL Management، یک database و user اختصاصی بسازید و دسترسی کامل همان user را فقط به database پروژه بدهید.</li>
+      <li>نام کامل database و user را همان‌طور که DirectAdmin نمایش می‌دهد ثبت کنید؛ برخی میزبان‌ها پیشوند حساب به آن‌ها اضافه می‌کنند.</li>
+      <li>مطمئن شوید database خالی است. نصب‌گر روی جداول موجود migration افزایشی اجرا می‌کند و آن‌ها را حذف نمی‌کند؛ نصب روی دادهٔ ناشناخته را آغاز نکنید.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>۳. توکن یک‌بارمصرف نصب</h2>
+    <ol>
+      <li>روی رایانهٔ مورداعتماد، یک توکن تصادفی ۳۲ بایتی hex بسازید. برای نمونه، در PHP محلی: <code>php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"</code>. این دستور را روی هاست اجرا نکنید.</li>
+      <li>در File Manager داخل <code>touba_app/storage/framework</code> فایل <code>install-token</code> بسازید و فقط همان رشتهٔ ۶۴ کاراکتری را در آن قرار دهید؛ بدون نام متغیر یا متن اضافه.</li>
+      <li>مجوز فایل و پوشه را تا حدی که میزبان پشتیبانی می‌کند خصوصی نگه دارید. توکن را در پیام، URL، تصویر صفحه یا فایل عمومی قرار ندهید.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>۴. اجرای نصب در مرورگر</h2>
+    <ol>
+      <li>پس از فعال‌بودن HTTPS، آدرس <code>https://نام-دامنه/install.php</code> را باز کنید.</li>
+      <li>توکن را در فرم وارد کنید. مراحل بررسی میزبان، مسیرهای قابل‌نوشتن، اتصال MySQL، نام سایت و مدیر اولیه را دنبال کنید.</li>
+      <li>از نام و شمارهٔ مدیر واقعی استفاده و یک رمز یکتا و قوی وارد کنید. رمز پیش‌فرضی وجود ندارد؛ عامل دوم TOTP در نخستین ورود مدیر ثبت می‌شود.</li>
+      <li>در پایان، فقط پس از نمایش تکمیل موفق، فایل <code>install-token</code> و وجود <code>storage/framework/installed.lock</code> را در File Manager بررسی کنید. قفل را حذف نکنید.</li>
+    </ol>
+    <p>اگر نصب قطع شد، همان مرورگر و مسیر را باز کنید تا وضعیت امن نصب ادامه یابد. اگر علت توقف روشن نیست، فایل‌های وضعیت را پاک نکنید؛ ابتدا از مدیر فنی کمک بگیرید. نصب تکراری پس از قفل دائمی رد می‌شود.</p>
+  </section>
+  <section class="card">
+    <h2>۵. ورود و کنترل پایانی</h2>
+    <ol>
+      <li>از <code>https://نام-دامنه/</code> وارد سایت شوید و ورود مدیر را از مسیر مدیریت انجام دهید.</li>
+      <li>ثبت و نگهداری کد TOTP و recovery code را در ابزار امن انجام دهید؛ کد بازیابی فقط یک بار قابل مصرف است.</li>
+      <li>از پنل بررسی کنید وضعیت سلامت برنامه عادی است، سپس صفحهٔ عمومی و فونت فارسی را در موبایل آزمایش کنید.</li>
+      <li>در Mode B، پاسخ عمومی مسیرهای <code>/.env</code>، <code>/vendor</code>، <code>/storage</code> و <code>/touba_app</code> باید رد شود. اگر پاسخ موفق گرفتید، دسترسی سایت را ببندید و فوراً مسیر Document Root را اصلاح کنید.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>پشتیبان‌گیری و کارهای دوره‌ای</h2>
+    <p>از phpMyAdmin خروجی پایگاه داده را به‌صورت SQL بگیرید و بیرون web root نگه دارید. جداگانه <code>.env</code>، <code>storage/app/private</code> و بارگذاری هنرجویان را در File Manager کپی کنید؛ <code>APP_KEY</code> را حفظ کنید. پیش از هر به‌روزرسانی، بازیابی همین سه بخش را روی staging تمرین کنید.</p>
+    <p>در DirectAdmin → Advanced Features → Cron Jobs، زمان‌بندی <code>* * * * *</code> و دستور زیر را با مسیرهایی که میزبان تأیید کرده ثبت کنید:</p>
+    <p><code>/path/to/php /home/ACCOUNT/touba_app/artisan schedule:run &gt;/dev/null 2&gt;&amp;1</code></p>
+    <p><code>/path/to/php</code> نمونه است؛ از پشتیبانی هاست مسیر PHP CLI هم‌نسخهٔ PHP دامنه و دارای PDO MySQL را بگیرید. PHP CLI ممکن است از PHP وب متفاوت باشد. اجرای SSH، Composer یا Node روی میزبان لازم نیست. پس از یک دقیقه، heartbeat و failed jobs را در صفحهٔ سلامت مدیر بررسی کنید.</p>
+  </section>
+  <footer class="card"><p>این بسته به Composer، Node.js یا SSH روی هاست وابسته نیست. آزمون محلی جای آزمون واقعی DirectAdmin، HTTPS، PHP وب، Cron، backup و restore را نمی‌گیرد.</p></footer>
+</main>
+</body>
+</html>

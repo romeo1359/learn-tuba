@@ -107,7 +107,7 @@ try {
         throw new RuntimeException('Release archive contains a forbidden development or private path: '.implode(', ', $forbiddenFiles));
     }
 
-    $applicationRoot = $tempRoot;
+    $applicationRoot = is_dir($tempRoot.'/touba_app') ? $tempRoot.'/touba_app' : $tempRoot;
     foreach (['vendor/autoload.php', 'public/install.php', 'public/build/manifest.json', 'bootstrap/app.php'] as $required) {
         if (! is_file($applicationRoot.'/'.$required)) {
             throw new RuntimeException('Extracted release is missing a required path.');
@@ -138,8 +138,9 @@ try {
     // it still exercises the release's generated .env (not the repository .env.testing).
     $serverEnv['APP_ENV'] = 'staging';
     $serverEnv['PATH'] = dirname(PHP_BINARY).';'.(getenv('SystemRoot') ?: 'C:\\Windows').'\\System32';
+    $documentRoot = is_dir($tempRoot.'/public_html') ? $tempRoot.'/public_html' : $applicationRoot.'/public';
     $server = proc_open(
-        [PHP_BINARY, '-S', '127.0.0.1:'.$port, '-t', $applicationRoot.'/public'],
+        [PHP_BINARY, '-S', '127.0.0.1:'.$port, '-t', $documentRoot],
         [0 => ['file', 'NUL', 'r'], 1 => ['file', $tempRoot.'/server.stdout.log', 'a'], 2 => ['file', $tempRoot.'/server.stderr.log', 'a']],
         $serverPipes,
         $applicationRoot,

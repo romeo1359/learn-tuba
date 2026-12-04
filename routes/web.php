@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\IntegrationsController;
 use App\Http\Controllers\PrivateFileController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,7 @@ Route::middleware(['https.only', 'admin.headers', 'auth', 'active.account', 'adm
     Route::get('/recovery-codes', [AdminAuthController::class, 'recoveryCodes'])->name('recovery-codes');
     Route::get('/', [DashboardController::class, 'index'])->middleware('permission:dashboard.view')->name('dashboard');
     Route::get('/health', [DashboardController::class, 'health'])->middleware('permission:health.view')->name('health');
+    Route::get('/integrations', [IntegrationsController::class, 'index'])->middleware('permission:system.manage')->name('integrations');
 });
 
 Route::get('/lesson-assets/{asset}', [PrivateFileController::class, 'show'])->whereNumber('asset')->name('lesson-assets.show');

@@ -2,6 +2,42 @@
 
 آخرین به‌روزرسانی: ۱۴۰۵/۰۹/۱۳
 
+## Phase 2.7 — نتیجهٔ اجرای محلی (2026-12-04)
+
+### تکمیل‌شده در این نشست
+
+- صفحهٔ «یکپارچه‌سازی‌های بیرونی» به پنل مدیریت و زیر مجوز `system.manage` افزوده شد؛ مدیر سامانه شرح SpotPlayer، پیامک پنل‌چی/Max SMS و زرین‌پال را می‌بیند و مدیر محتوا پاسخ 403 می‌گیرد.
+- صفحه فقط مرجع فنی و وضعیت بررسی است؛ هیچ credential، فراخوانی زنده، ارسال پیامک پولی یا تراکنش در آن فعال نیست. تطبیق مستندات `docs.panelchi.com` با سرویس KPanel تأیید نشد و در رابط نیز به‌عنوان نامطمئن نشان داده می‌شود.
+- مستندات پشتیبان‌گیری/بازیابی و راهنمای فارسی نصب و محدودیت‌های Cron به‌روز شد. اسکریپت بسته‌بندی و verifier برای چیدمان ZIP شامل `touba_app/` و `public_html/` تغییر کرد.
+- ابزار محلی backup/restore، فقط روی دیتابیس دقیق disposable `touba_phase2_test` و host `127.0.0.1`، schema/داده/هویت مدیر/کپی تنظیمات و فایل‌های خصوصی را آزمایش کرد و snapshot اصلی را بازگرداند. مجوز ساخت دیتابیس آزمایشی دوم وجود نداشت؛ بنابراین ابزار دیتابیس دیگری نساخت.
+
+### راستی‌آزمایی واقعی
+
+- `php artisan test --env=testing`: موفق، ۳۲ تست و ۲۳۴ assertion روی MySQL محلی؛ شامل کنترل مجوز صفحهٔ یکپارچه‌سازی.
+- `php tools/verify_backup_restore.php`: موفق؛ snapshot اولیهٔ دیتابیس پس از آزمون بازگردانده شد.
+- `composer validate --no-check-publish` و `composer check-platform-reqs --lock`: موفق روی PHP CLI 8.4.8.
+- `git diff --check`: موفق؛ فقط هشدار استاندارد تبدیل line ending در سه فایل CRLF.
+- `composer audit --locked`: نتیجهٔ امنیتی قابل‌اتکا در دسترس نیست؛ اتصال Packagist/advisory timeout شد.
+- اجرای مجدد `npm run build` تولید assetهای Vite را با موفقیت انجام داد؛ manifest واقعی است.
+- اجرای رسمی `tools/build-release.ps1 -Version 0.3.0-rc2` و verifier وابسته به PowerShell در این نشست به‌علت hang شدن PowerShell قابل اتمام نبود. RC2 تولید یا تأیید نشده و ZIP دست‌ساز جایگزین نشده است.
+
+### یافته‌ها و کارهای باز
+
+- مستندات SpotPlayer می‌گوید ساخت/ویرایش لایسنس server-side با API محرمانه انجام شود؛ مثال غیرفعال‌سازی اعتبارسنجی TLS ناامن است و نباید در پیاده‌سازی تکرار شود.
+- محتوای مستندات PanelChi از محیط خوانده نشد و ارتباط KPanel با نام Max SMS تأیید نشده؛ endpoint/authentication حدس زده نشده است.
+- نمونهٔ رسمی Zarinpal REST v4 نشان می‌دهد callback باید با verify سرور تأیید شود؛ واحد مبلغ و جزئیات حساب پذیرنده باید پیش از اتصال با شرایط جاری پذیرنده تطبیق داده شود.
+- PHP 8.3 و DirectAdmin واقعی در دسترس نبودند؛ Cron و دو layout میزبانی در محیط زنده تأیید نشده‌اند. Composer audit نیز به‌علت شبکه نامشخص است.
+- وضعیت Git: تغییرات این مرحله هنوز commit نشده‌اند؛ دو فایل دستور کار محلی `skill/TOUBA — PHASE 2.7.md` و `skill/TOUBA — PHASE 3A + PHASE 2.6.md` عمداً خارج از تغییرات پروژه نگه داشته شوند. در این نشست push انجام نشده است.
+
+### منابع بررسی API
+
+- SpotPlayer: https://spotplayer.ir/help/api
+- مستندات ارسالی پیامک: https://docs.panelchi.com/ (از محیط قابل بازیابی نبود)
+- مرجع مقایسه‌ای KPanel که تطبیق آن تأیید نشده: https://kpanel.ir/lab/
+- نمونهٔ رسمی ZarinPal: https://github.com/ZarinPal-Lab/Zarinpal-RestAPI-Sample-php
+
+گام بعد: رفع مشکل اجرای PowerShell، اجرای builder رسمی RC2، راستی‌آزمایی ZIP در هر دو layout و سپس تکمیل تست نصب از artifact؛ تا آن زمان انتشار RC2/production تأیید نیست.
+
 ## Phase 2.6 و Phase 3A — نتیجهٔ اجرای محلی (2026-12-04)
 
 ### پیاده‌سازی

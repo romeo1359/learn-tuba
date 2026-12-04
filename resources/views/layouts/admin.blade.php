@@ -16,6 +16,7 @@
             <nav aria-label="ناوبری مدیریت" class="flex items-center gap-3 text-sm">
                 <a class="font-semibold text-cocoa hover:underline" href="{{ route('admin.dashboard') }}">پیشخوان</a>
                 @can('health.view')<a class="font-semibold text-cocoa hover:underline" href="{{ route('admin.health') }}">سلامت سامانه</a>@endcan
+                @can('system.manage')<a class="font-semibold text-cocoa hover:underline" href="{{ route('admin.integrations') }}">یکپارچه‌سازی‌ها</a>@endcan
                 <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="rounded-xl border border-cocoa/20 px-3 py-2 font-semibold text-cocoa hover:bg-rose/30">خروج</button></form>
             </nav>
         </div>
