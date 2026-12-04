@@ -15,8 +15,10 @@
 
 - `php artisan test --env=testing`: موفق، ۳۲ تست و ۲۳۴ assertion روی MySQL محلی؛ شامل کنترل مجوز صفحهٔ یکپارچه‌سازی.
 - `php tools/verify_backup_restore.php`: موفق؛ snapshot اولیهٔ دیتابیس پس از آزمون بازگردانده شد.
+- `php tools/verify_installer.php releases/touba-0.3.0-rc1.zip`: موفق؛ نصب و قفل دائمی واقعی بستهٔ RC1 روی محیط disposable بررسی شد؛ این نتیجه جای RC2 را نمی‌گیرد.
 - `composer validate --no-check-publish` و `composer check-platform-reqs --lock`: موفق روی PHP CLI 8.4.8.
 - `git diff --check`: موفق؛ فقط هشدار استاندارد تبدیل line ending در سه فایل CRLF.
+- اسکن کامل Git: ۷ commit و ۱۵۵ blob یکتا، بدون فایل ممنوع یا credential شناخته‌شده. اسکن index پیش از commit نیز ۱۳ مسیر stage‌شده را بدون هشدار گذراند.
 - `composer audit --locked`: نتیجهٔ امنیتی قابل‌اتکا در دسترس نیست؛ اتصال Packagist/advisory timeout شد.
 - اجرای مجدد `npm run build` تولید assetهای Vite را با موفقیت انجام داد؛ manifest واقعی است.
 - اجرای رسمی `tools/build-release.ps1 -Version 0.3.0-rc2` و verifier وابسته به PowerShell در این نشست به‌علت hang شدن PowerShell قابل اتمام نبود. RC2 تولید یا تأیید نشده و ZIP دست‌ساز جایگزین نشده است.
@@ -27,7 +29,8 @@
 - محتوای مستندات PanelChi از محیط خوانده نشد و ارتباط KPanel با نام Max SMS تأیید نشده؛ endpoint/authentication حدس زده نشده است.
 - نمونهٔ رسمی Zarinpal REST v4 نشان می‌دهد callback باید با verify سرور تأیید شود؛ واحد مبلغ و جزئیات حساب پذیرنده باید پیش از اتصال با شرایط جاری پذیرنده تطبیق داده شود.
 - PHP 8.3 و DirectAdmin واقعی در دسترس نبودند؛ Cron و دو layout میزبانی در محیط زنده تأیید نشده‌اند. Composer audit نیز به‌علت شبکه نامشخص است.
-- وضعیت Git: تغییرات این مرحله هنوز commit نشده‌اند؛ دو فایل دستور کار محلی `skill/TOUBA — PHASE 2.7.md` و `skill/TOUBA — PHASE 3A + PHASE 2.6.md` عمداً خارج از تغییرات پروژه نگه داشته شوند. در این نشست push انجام نشده است.
+- وضعیت Git: بررسی remote پیش از push نشان داد `origin/main` در `bc45bd4488e2a46ced56180296bc837e59ddfc7c` بود. commit صفحه و مستندات API با شناسهٔ `8b8593a5fe2e44b54df8373d4113c24c6a46a5f7` بدون force به `origin/main` push شد.
+- تغییرات محلی builder و verifier بسته‌بندی هنوز commit/push نشده‌اند چون اجرای PowerShell متوقف می‌شود و RC2 قابل راستی‌آزمایی نیست. دو فایل دستور کار محلی `skill/TOUBA — PHASE 2.7.md` و `skill/TOUBA — PHASE 3A + PHASE 2.6.md` نیز عمداً خارج از commit نگه داشته شدند.
 
 ### منابع بررسی API
 
