@@ -24,9 +24,7 @@
 
 ### Release candidate و محدودیت
 
-- `releases/touba-0.3.0-rc1.zip` — 9,671,236 بایت.
-- SHA-256: `bd26868ab42e3b45add44d5c0bd808572860378ee0f4c081dc2ac35644df9c7e`.
-- فایل جانبی checksum: `releases/touba-0.3.0-rc1.zip.sha256`.
+- مسیر release candidate: `releases/touba-0.3.0-rc1.zip`؛ اندازه و SHA-256 نهایی در کنار artifact ثبت می‌شود.
 - روی DirectAdmin واقعی، PHP 8.3، Cron واقعی، HTTPS و backup/restore آزمایش نشده؛ نسخه برای production تأیید نیست.
 - Phase 3B آغاز نشده است. commit/push این تغییرات هنوز انجام نشده است.
 
