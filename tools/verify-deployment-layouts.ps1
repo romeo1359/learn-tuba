@@ -21,7 +21,9 @@ try {
         @{ Name = 'B'; Root = $modeB; Port = $portB }
     )
     foreach ($mode in $modes) {
-        $server = Start-Process -FilePath $php -ArgumentList @('-S', "127.0.0.1:$($mode.Port)", '-t', $mode.Root) -WorkingDirectory $app -WindowStyle Hidden -PassThru
+        $stdoutLog = Join-Path $tempRoot ("mode-$($mode.Name).stdout.log")
+        $stderrLog = Join-Path $tempRoot ("mode-$($mode.Name).stderr.log")
+        $server = Start-Process -FilePath $php -ArgumentList @('-S', "127.0.0.1:$($mode.Port)", '-t', $mode.Root) -WorkingDirectory $app -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
         $servers.Add($server)
         $base = "http://127.0.0.1:$($mode.Port)"
         $homeResponse = $null
@@ -35,6 +37,10 @@ try {
         if (-not $asset.Success) { throw "Mode $($mode.Name) did not reference the built local stylesheet." }
         $assetResponse = Invoke-WebRequest -Uri ($base + $asset.Value) -UseBasicParsing -TimeoutSec 5
         if ($assetResponse.StatusCode -ne 200) { throw "Mode $($mode.Name) stylesheet did not return HTTP 200." }
+        $installerResponse = Invoke-WebRequest -Uri "$base/install.php" -UseBasicParsing -TimeoutSec 5
+        if ($installerResponse.StatusCode -ne 200 -or $installerResponse.Content -notmatch 'name="token"') {
+            throw "Mode $($mode.Name) did not serve the standalone installer."
+        }
         foreach ($path in @('/.env', '/vendor/autoload.php', '/storage/logs/laravel.log')) {
             try {
                 $response = Invoke-WebRequest -Uri ($base + $path) -UseBasicParsing -TimeoutSec 3

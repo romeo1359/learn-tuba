@@ -1,0 +1,14 @@
+@extends('layouts.admin')
+
+@section('title', 'سلامت سامانه | آکادمی طوبا')
+
+@section('content')
+<div><p class="text-sm font-bold text-honey">فقط برای مدیر مجاز</p><h1 class="mt-2 text-3xl font-bold text-cocoa">سلامت سامانه</h1><p class="mt-2 text-sm text-ink/65">هیچ گذرواژه یا مقدار محرمانه‌ای در این صفحه نمایش داده نمی‌شود.</p></div>
+@if($warnings)<section class="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-5" aria-label="هشدارهای پیکربندی"><h2 class="font-bold text-amber-950">موارد نیازمند بررسی</h2><ul class="mt-3 list-inside list-disc space-y-2 text-sm text-amber-950">@foreach($warnings as $warning)<li>{{ $warning }}</li>@endforeach</ul></section>@endif
+<div class="mt-7 grid gap-4 lg:grid-cols-2">
+    <section class="rounded-2xl border border-cocoa/10 bg-white p-5"><h2 class="font-bold text-cocoa">اجرای برنامه</h2><dl class="mt-4 space-y-3 text-sm"><div class="flex justify-between gap-4"><dt>نسخه</dt><dd dir="ltr">{{ $version }}</dd></div><div class="flex justify-between gap-4"><dt>PHP</dt><dd dir="ltr">{{ $php }}</dd></div><div class="flex justify-between gap-4"><dt>پایگاه داده</dt><dd>{{ $database ? 'متصل' : 'غیرقابل دسترس' }}</dd></div><div class="flex justify-between gap-4"><dt>وضعیت نصب</dt><dd>{{ $installed ? 'قفل نصب موجود' : 'قفل نصب یافت نشد' }}</dd></div></dl></section>
+    <section class="rounded-2xl border border-cocoa/10 bg-white p-5"><h2 class="font-bold text-cocoa">افزونه‌های PHP</h2><ul class="mt-4 grid grid-cols-2 gap-3 text-sm">@foreach($extensions as $extension => $loaded)<li class="flex justify-between gap-2"><code dir="ltr">{{ $extension }}</code><span class="{{ $loaded ? 'text-green-800' : 'font-bold text-red-800' }}">{{ $loaded ? 'فعال' : 'نیازمند نصب' }}</span></li>@endforeach</ul></section>
+    <section class="rounded-2xl border border-cocoa/10 bg-white p-5"><h2 class="font-bold text-cocoa">دسترسی نوشتن</h2><ul class="mt-4 space-y-3 text-sm">@foreach($directories as $name => $writable)<li class="flex justify-between gap-3"><span>{{ $name }}</span><span class="{{ $writable ? 'text-green-800' : 'font-bold text-red-800' }}">{{ $writable ? 'قابل نوشتن' : 'غیرقابل نوشتن' }}</span></li>@endforeach</ul></section>
+    <section class="rounded-2xl border border-cocoa/10 bg-white p-5"><h2 class="font-bold text-cocoa">صف و زمان‌بندی</h2><dl class="mt-4 space-y-3 text-sm"><div class="flex justify-between gap-4"><dt>کارهای در صف</dt><dd>{{ $queueCount ?? 'نامشخص' }}</dd></div><div class="flex justify-between gap-4"><dt>کارهای ناموفق</dt><dd>{{ $failedJobs ?? 'نامشخص' }}</dd></div><div class="flex justify-between gap-4"><dt>آخرین ضربان Cron</dt><dd>{{ $cronAt ? \Illuminate\Support\Carbon::createFromTimestamp($cronAt)->toDateTimeString().' UTC' : 'هنوز ثبت نشده' }}</dd></div><div class="flex justify-between gap-4"><dt>مصرف volume میزبان</dt><dd>{{ number_format($volumeUsedBytes / 1024 / 1024, 1) }} MB</dd></div></dl></section>
+</div>
+@endsection

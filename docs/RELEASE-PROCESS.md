@@ -1,6 +1,6 @@
 ﻿# فرایند ساخت انتشار
 
-انتشار production فقط از checkout تمیز و پس از audit موفق، آزمون‌های مصوب و build دارایی‌های frontend انجام می‌شود. در این repository هنوز دارایی build وجود ندارد و Composer audit در شبکه قبلی پاسخ نداده است؛ بنابراین ZIP قابل استقرار ساخته نشده است.
+انتشار production فقط از checkout تمیز و پس از audit موفق، آزمون‌های مصوب و build دارایی‌های frontend انجام می‌شود. نسخهٔ `0.3.0-rc1` در این workspace با vendor production و assetهای محلی بسته‌بندی و روی MySQL محلی نصب آزمایشی شده است؛ audit آنلاین timeout شده و آزمون DirectAdmin واقعی انجام نشده است، بنابراین این ZIP release candidate است و production-ready نیست.
 
 ## قواعد بسته
 
@@ -14,6 +14,6 @@
 
 ## نتیجهٔ ساخت محلی (release candidate)
 
-در این workspace، build واقعی `npm run build` تولید `public/build/manifest.json` و فونت‌های Vazirmatn محلی را تأیید کرد. `tools/build-release.ps1` وابستگی‌های production را با Composer از lock نصب و check-platform-reqs را اجرا می‌کند. بستهٔ ساخته‌شده release candidate برای smoke test است؛ چون نصب‌گر وجود ندارد و Composer audit به endpoint امنیتی متصل نشد، برای نصب production تأیید نشده است.
+در این workspace، build واقعی `npm run build` تولید `public/build/manifest.json` و فونت‌های Vazirmatn محلی را تأیید کرد. وابستگی‌های production از composer.lock نصب و `check-platform-reqs --no-dev` با موفقیت روی PHP 8.4.8 اجرا شد. هنگام ساخت مشخص شد bootstrap cache توسعه می‌تواند provider متعلق به dev dependency را وارد release کند و storage/logs از workspace کپی شود؛ `tools/build-release.ps1` برای پاک‌سازی هر دو مورد اصلاح شد. نصب‌گر و تست استخراج‌شدهٔ MySQL نیز پیاده و اجرا شدند. به‌علت محدودیت اجرای PowerShell این اجرا از staging معادل محلی و ZIP ابزار tar ویندوز استفاده کرد؛ اجرای نهایی خود اسکریپت PowerShell در این محیط تأیید نشده است.
 
-برای بررسی ZIP و boot آزمایشی بدون Composer/Node از `tools/verify-release.ps1 -Archive <zip>` استفاده می‌شود. اسکریپت hash و فهرست ZIP را بررسی، سپس بسته را استخراج و با PHP تنها روی PATH و `.env.testing` موقتِ دیتابیس MySQL آزمایشی اجرا می‌کند. این کار نصب‌گر را آزمایش نمی‌کند.
+برای بررسی نصب ZIP از `php tools/verify_installer.php releases/touba-0.3.0-rc1.zip` استفاده می‌شود. ابزار checksum و الگوهای ممنوع بسته را بررسی می‌کند، آن را استخراج می‌کند و بدون Composer/Node نصب کامل را روی دیتابیس disposable محلی `touba_phase2_test` انجام می‌دهد. ابزار پیش از آزمون فقط همین schema محلی را پاک می‌کند. نتیجهٔ موفق محلی جایگزین smoke test روی DirectAdmin نیست.

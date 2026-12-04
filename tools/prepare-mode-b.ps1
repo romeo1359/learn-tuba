@@ -33,4 +33,8 @@ $phpPath = (Join-Path $app 'public/index.php').Replace('\', '/')
 $phpPath = $phpPath.Replace('\', '\\').Replace("'", "\'")
 $entry = "<?php`n`ndeclare(strict_types=1);`n`nrequire '$phpPath';`n"
 [IO.File]::WriteAllText((Join-Path $publicHtml 'index.php'), $entry, [Text.UTF8Encoding]::new($false))
+$installerPath = (Join-Path $app 'public/install.php').Replace('\', '/')
+$installerPath = $installerPath.Replace('\', '\\').Replace("'", "\'")
+$installer = "<?php`n`ndeclare(strict_types=1);`n`nrequire '$installerPath';`n"
+[IO.File]::WriteAllText((Join-Path $publicHtml 'install.php'), $installer, [Text.UTF8Encoding]::new($false))
 Write-Output "Mode B public entry and assets prepared in: $publicHtml"

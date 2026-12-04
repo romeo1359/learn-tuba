@@ -12,7 +12,7 @@ if ($actualHash -ne $expectedHash) { throw 'Release checksum does not match.' }
 $zip = [IO.Compression.ZipFile]::OpenRead($archivePath)
 try {
     $files = @($zip.Entries | Where-Object { -not $_.FullName.EndsWith('/') } | ForEach-Object { $_.FullName.Replace('\', '/') })
-    foreach ($required in @('vendor/autoload.php', 'public/build/manifest.json', '.env.example', 'RELEASE-MANIFEST.json')) {
+    foreach ($required in @('vendor/autoload.php', 'public/build/manifest.json', 'public/install.php', '.env.example', 'RELEASE-MANIFEST.json')) {
         if ($required -notin $files) { throw "Release is missing required path: $required" }
     }
     foreach ($forbidden in @('node_modules/', 'tests/', '.git/', 'phpunit.xml', 'package.json', 'package-lock.json')) {
@@ -43,8 +43,23 @@ try {
     if (Get-Command composer -ErrorAction SilentlyContinue) { throw 'Composer unexpectedly remains on the smoke-test PATH.' }
     if (Get-Command node -ErrorAction SilentlyContinue) { throw 'Node unexpectedly remains on the smoke-test PATH.' }
     $port = Get-Random -Minimum 22000 -Maximum 26000
-    $server = Start-Process -FilePath $php -ArgumentList @('-S', "127.0.0.1:$port", '-t', (Join-Path $tempRoot 'public')) -WorkingDirectory $tempRoot -WindowStyle Hidden -PassThru
+    $stdoutLog = Join-Path $tempRoot 'php-server.stdout.log'
+    $stderrLog = Join-Path $tempRoot 'php-server.stderr.log'
+    $server = Start-Process -FilePath $php -ArgumentList @('-S', "127.0.0.1:$port", '-t', (Join-Path $tempRoot 'public')) -WorkingDirectory $tempRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
     $base = "http://127.0.0.1:$port"
+    $webSession = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
+    $installerResponse = $null
+    for ($attempt = 0; $attempt -lt 40; $attempt++) {
+        Start-Sleep -Milliseconds 250
+        try { $installerResponse = Invoke-WebRequest -Uri "$base/install.php" -UseBasicParsing -TimeoutSec 2 -WebSession $webSession; break } catch {}
+    }
+    if ($null -eq $installerResponse -or $installerResponse.StatusCode -ne 200 -or $installerResponse.Content -notmatch 'name="token"') {
+        throw 'Extracted release did not serve the standalone Persian installer.'
+    }
+    $csrf = [regex]::Match($installerResponse.Content, 'name="csrf" value="([a-f0-9]{64})"').Groups[1].Value
+    if (-not $csrf) { throw 'Installer bootstrap session did not issue a CSRF token.' }
+    $invalidTokenResponse = Invoke-WebRequest -Uri "$base/install.php" -Method Post -UseBasicParsing -TimeoutSec 5 -WebSession $webSession -Body @{ csrf = $csrf; action = 'authorize'; token = ('0' * 64) }
+    if ($invalidTokenResponse.Content -notmatch 'توکن نصب معتبر نیست') { throw 'Installer accepted or failed to reject an invalid token.' }
     $response = $null
     for ($attempt = 0; $attempt -lt 40; $attempt++) {
         Start-Sleep -Milliseconds 250
@@ -62,7 +77,7 @@ try {
         }
     }
     Write-Output "Release checksum verified: $actualHash"
-    Write-Output 'Extracted release boot smoke test passed with PHP only on PATH; no install wizard is present.'
+    Write-Output 'Extracted release serves the standalone installer, rejects an invalid install token, and boots the application with PHP only on PATH.'
 }
 finally {
     if ($server) { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }

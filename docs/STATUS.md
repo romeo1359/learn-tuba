@@ -2,6 +2,34 @@
 
 آخرین به‌روزرسانی: ۱۴۰۵/۰۹/۱۳
 
+## Phase 2.6 و Phase 3A — نتیجهٔ اجرای محلی (2026-12-04)
+
+### پیاده‌سازی
+
+- هویت مدیر، role/permission و محدودیت escalation، ورود همراه رمز و TOTP اجباری در نخستین دسترسی، recovery code یک‌بارمصرف و audit log پیاده شد.
+- نصب‌گر standalone فارسی در `public/install.php` اضافه شد: توکن خصوصی، CSRF، rate limit، قفل هم‌زمانی، recovery نصب متوقف‌شده، بررسی PHP/MySQL/مسیر، تولید APP_KEY، مدیر اولیه، migration افزایشی، seed تکرارپذیر و قفل دائمی.
+- dashboard سلامت مدیر، database queue/scheduler، private disk و تحویل asset آموزشی با authorization اضافه شد.
+- `tools/verify_installer.php` نصب یک ZIP استخراج‌شده را بدون Composer یا Node سمت میزبان بررسی می‌کند. فقط روی `127.0.0.1` و دیتابیس دقیق disposable `touba_phase2_test` عمل می‌کند و پیش از آزمون همان schema مجاز را خالی می‌کند.
+- در build release معلوم شد cache توسعه می‌تواند provider متعلق به dev dependency را به بستهٔ production منتقل کند و storage/log ممکن است از workspace وارد ZIP شود. `tools/build-release.ps1` برای حذف این دو منبع آلودگی اصلاح شد.
+
+### راستی‌آزمایی واقعی
+
+- `php artisan test --env=testing`: موفق، ۳۰ تست و ۲۲۴ assertion روی MySQL محلی با PDO MySQL.
+- `php tools/verify_mysql_migrations.php`: موفق؛ fresh، rollback هشت migration، اجرای دوباره، بدون تغییر بودن تکرار و ۳۲ جدول InnoDB/utf8mb4.
+- `php tools/verify_installer.php releases/touba-0.3.0-rc1.zip`: موفق؛ hash و مسیرهای ممنوع، CSRF، token اشتباه، MySQL credentials اشتباه با پیام redacted، محدودیت هم‌زمانی، بازیابی، retry migration، مدیر اولیه، config تولید و جلوگیری از نصب تکراری.
+- `composer validate --no-check-publish`: موفق. `composer check-platform-reqs --no-dev`: موفق روی PHP CLI 8.4.8؛ `pdo_mysql` فعال است.
+- `npm run build`: موفق؛ manifest واقعی Vite و asset/font محلی. آزمون layoutهای Mode A و B با PHP web server در اجرای قبلی همین workspace موفق بود؛ درخواست private path رد شد.
+- `composer audit --locked`: exit 100؛ Packagist metadata و endpoint advisory timeout دادند، بنابراین audit امنیتی آنلاین نامشخص است.
+- برای ZIP از staging معادل محلی و Windows `tar` استفاده شد؛ خود `tools/build-release.ps1` در این نشست قابل اجرا/راستی‌آزمایی نبود. خروجی نهایی با harness نصب واقعی بالا بررسی شده است.
+
+### Release candidate و محدودیت
+
+- `releases/touba-0.3.0-rc1.zip` — 9,671,236 بایت.
+- SHA-256: `bd26868ab42e3b45add44d5c0bd808572860378ee0f4c081dc2ac35644df9c7e`.
+- فایل جانبی checksum: `releases/touba-0.3.0-rc1.zip.sha256`.
+- روی DirectAdmin واقعی، PHP 8.3، Cron واقعی، HTTPS و backup/restore آزمایش نشده؛ نسخه برای production تأیید نیست.
+- Phase 3B آغاز نشده است. commit/push این تغییرات هنوز انجام نشده است.
+
 ## Phase 2 — بنیاد تولید و MySQL
 
 ### انجام‌شده

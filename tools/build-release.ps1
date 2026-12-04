@@ -31,9 +31,17 @@ try {
     & robocopy @robocopyArgs | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Source staging failed (robocopy exit $LASTEXITCODE)." }
     Copy-Item (Join-Path $repo '.env.example') (Join-Path $stage '.env.example')
+    # Robocopy can materialize excluded directory skeletons; remove any runtime files
+    # copied from a workspace and recreate only empty, required writable directories.
+    $stagedStorage = [IO.Path]::GetFullPath((Join-Path $stage 'storage'))
+    if ($stagedStorage.StartsWith([IO.Path]::GetFullPath($stage) + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path $stagedStorage)) {
+        Remove-Item -LiteralPath $stagedStorage -Recurse -Force
+    }
     foreach ($directory in @('bootstrap/cache', 'storage/app/private', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/testing', 'storage/framework/views', 'storage/logs')) {
         New-Item -ItemType Directory -Path (Join-Path $stage $directory) -Force | Out-Null
     }
+    # Never carry a cached package manifest from the developer install into a --no-dev release.
+    Get-ChildItem -LiteralPath (Join-Path $stage 'bootstrap/cache') -File | Where-Object { $_.Name -ne '.gitignore' } | Remove-Item -Force
 
     Push-Location $stage
     try {
