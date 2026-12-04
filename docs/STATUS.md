@@ -26,7 +26,7 @@
 
 - مسیر release candidate: `releases/touba-0.3.0-rc1.zip`؛ اندازه و SHA-256 نهایی در کنار artifact ثبت می‌شود.
 - روی DirectAdmin واقعی، PHP 8.3، Cron واقعی، HTTPS و backup/restore آزمایش نشده؛ نسخه برای production تأیید نیست.
-- Phase 3B آغاز نشده است. commit/push این تغییرات هنوز انجام نشده است.
+- Phase 3B آغاز نشده است. کد منبع در commitهای `f86c72a` و `6e00d4b` به `origin/main` push شد؛ ZIP و checksum محلی و خارج از Git هستند.
 
 ## Phase 2 — بنیاد تولید و MySQL
 
