@@ -106,3 +106,9 @@ Phase 3: هویت و RBAC اجرایی — نرمال‌سازی شماره ای
 - DirectAdmin واقعی، PHP 8.3، HTTPS، web/CLI configuration و cron host ارائه نشده؛ دو layout فقط local simulation شده‌اند.
 - Remote GitHub بدون refs قابل دریافت مشاهده شد و `origin` محلی تنظیم شد. Push نیازمند مجوز صریح است و انجام نشد.
 - Phase 3 آغاز نشده است.
+
+### بستهٔ نهایی commit شده
+- Release: `releases/touba-0.2.0-phase25-rc3.zip` (8,889,165 bytes)
+- SHA-256: `aabd17fb366c76c470849a1df6c1d791f309f8eb6a1b0cb9f854c8a44366563a`
+- Manifest منبع را commit `647ee96` ثبت می‌کند. ZIP با `tools/verify-release.ps1` از نظر hash/محتوا بررسی و در محیط استخراج‌شده بدون Composer/Node با PHP و MySQL آزمایشی smoke-test شد.
+- commit محلی منبع: `647ee96 Build Touba shared-hosting foundation`. Commit گزارش نهایی انتشار پس از این سطرها جدا ثبت می‌شود. هیچ push انجام نشد.
